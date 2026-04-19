@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickBite — Prototipo de Baja Fidelidad</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #ffffff; --bg2: #f5f4f0; --bg3: #eeede8;
+    --text: #1a1a18; --text2: #5c5c58; --text3: #9c9a92;
+    --border: rgba(0,0,0,0.12); --border2: rgba(0,0,0,0.22);
+    --purple: #7F77DD; --purple-light: #EEEDFE; --purple-mid: #CECBF6; --purple-dark: #534AB7;
+    --teal: #1D9E75; --teal-light: #E1F5EE; --teal-dark: #0F6E56;
+    --amber: #EF9F27; --radius: 8px;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  body { background: var(--bg2); color: var(--text); min-height: 100vh; padding: 24px 16px; }
+
+  h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  .subtitle { font-size: 14px; color: var(--text2); margin-bottom: 24px; }
+  .section-label {
+    font-size: 11px; font-weight: 500; color: var(--text3);
+    letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px;
+  }
+
+  /* Flow row */
+  .flow-row { display: flex; align-items: flex-start; gap: 0; flex-wrap: wrap; margin-bottom: 24px; }
+  .flow-step { display: flex; flex-direction: column; align-items: center; }
+  .arrow-h { display: flex; align-items: center; padding-top: 60px; color: var(--text3); font-size: 20px; padding: 56px 3px 0; }
+  .step-num {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--bg3); border: 0.5px solid var(--border);
+    font-size: 9px; font-weight: 500; color: var(--text2);
+    display: flex; align-items: center; justify-content: center; margin-bottom: 4px;
+  }
+  .screen-title { font-size: 9px; color: var(--text3); text-align: center; max-width: 80px; margin-top: 5px; }
+
+  /* Wireframe thumbnail */
+  .wf {
+    background: var(--bg); border-radius: 10px;
+    border: 1.5px solid var(--border); overflow: hidden;
+    position: relative; cursor: pointer;
+    transition: border-color .15s;
+  }
+  .wf:hover { border-color: var(--border2); }
+  .wf.active { border-color: var(--purple); box-shadow: 0 0 0 3px var(--purple-light); }
+  .wf-bar {
+    height: 22px; background: var(--bg2);
+    border-bottom: 0.5px solid var(--border);
+    display: flex; align-items: center; padding: 0 6px; gap: 4px;
+  }
+  .wf-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--border2); }
+  .wf-body { padding: 5px; }
+  .wf-block { border-radius: 3px; background: var(--bg2); margin-bottom: 3px; }
+  .wf-row { display: flex; gap: 3px; margin-bottom: 3px; }
+  .wf-pill { border-radius: 8px; background: var(--purple-light); }
+  .wf-btn { border-radius: 4px; background: var(--purple); }
+  .wf-icon { border-radius: 50%; background: var(--bg2); border: 0.5px solid var(--border); }
+  .wf-card {
+    border-radius: 5px; border: 0.5px solid var(--border);
+    background: var(--bg2); padding: 3px 4px; margin-bottom: 3px;
+  }
+  .wf-input {
+    border-radius: 4px; border: 0.5px solid var(--border2);
+    background: var(--bg); height: 14px; width: 100%; margin-bottom: 3px;
+  }
+  .wf-divider { height: 0.5px; background: var(--border); margin: 3px 0; }
+  .wf-text-xs { font-size: 6px; color: var(--text3); line-height: 1.3; }
+  .wf-text-sm { font-size: 7px; color: var(--text2); line-height: 1.4; }
+  .wf-text-bold { font-size: 7px; font-weight: 600; color: var(--text); line-height: 1.4; }
+  .wf-star { color: var(--amber); font-size: 7px; }
+
+  /* Detail panel */
+  .detail-panel {
+    background: var(--bg); border: 0.5px solid var(--border);
+    border-radius: 12px; overflow: hidden; min-height: 260px;
+  }
+  .detail-header {
+    background: var(--bg2); border-bottom: 0.5px solid var(--border);
+    padding: 12px 16px; display: flex; align-items: center; gap: 10px;
+  }
+  .detail-header-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--purple); }
+  .detail-header-name { font-size: 14px; font-weight: 500; }
+  .detail-header-badge {
+    font-size: 10px; padding: 2px 10px; border-radius: 6px;
+    background: var(--purple-light); color: var(--purple-dark); margin-left: auto;
+  }
+  .detail-body { display: flex; gap: 0; align-items: flex-start; }
+  .detail-wireframe { padding: 16px; flex: 0 0 auto; }
+  .detail-info {
+    padding: 16px; flex: 1;
+    border-left: 0.5px solid var(--border);
+  }
+  .info-label {
+    font-size: 10px; font-weight: 500; color: var(--text3);
+    letter-spacing: .06em; text-transform: uppercase; margin-bottom: 7px;
+  }
+  .info-req { display: flex; gap: 7px; align-items: flex-start; margin-bottom: 5px; }
+  .req-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 5px; flex-shrink: 0; }
+  .req-dot.func { background: var(--teal); }
+  .req-dot.ui { background: var(--purple); }
+  .req-text { font-size: 13px; color: var(--text2); line-height: 1.5; }
+  .divider-line { height: 0.5px; background: var(--border); margin: 12px 0; }
+  .nav-btn {
+    font-size: 12px; padding: 6px 14px;
+    border: 0.5px solid var(--purple); border-radius: 7px;
+    background: var(--purple-light); color: var(--purple-dark);
+    cursor: pointer; transition: background .15s;
+  }
+  .nav-btn:hover { background: var(--purple-mid); }
+  .legend { display: flex; gap: 14px; align-items: center; margin-top: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--text3); }
+  .legend-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* Flow diagram */
+  .flow-chart {
+    background: var(--bg); border: 0.5px solid var(--border);
+    border-radius: 12px; padding: 20px; margin-bottom: 24px; overflow-x: auto;
+  }
+  svg.flow { min-width: 600px; }
+
+  @media (max-width: 600px) {
+    .detail-body { flex-direction: column; }
+    .detail-info { border-left: none; border-top: 0.5px solid var(--border); }
+    .flow-row { gap: 2px; }
+    .arrow-h { font-size: 14px; padding: 56px 1px 0; }
+  }
+</style>
+</head>
+<body>
+
+<h1>QuickBite</h1>
+<p class="subtitle">Prototipo de Baja Fidelidad — App para pedir comida a domicilio</p>
+
+<!-- FLOW DIAGRAM -->
+<div class="section-label">Diagrama de flujo de navegación</div>
+<div class="flow-chart">
+  <svg class="flow" viewBox="0 0 700 80" width="100%" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <marker id="arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+        <path d="M2 1L8 5L2 9" fill="none" stroke="#9c9a92" stroke-width="1.5" stroke-linecap="round"/>
+      </marker>
+    </defs>
+    <!-- Boxes -->
+    <g>
+      <rect x="4" y="22" width="68" height="32" rx="6" fill="#EEEDFE" stroke="#CECBF6" stroke-width="0.5"/>
+      <text x="38" y="42" text-anchor="middle" font-size="9" fill="#534AB7" font-family="sans-serif">Splash</text>
+    </g>
+    <g>
+      <rect x="102" y="22" width="68" height="32" rx="6" fill="#EEEDFE" stroke="#CECBF6" stroke-width="0.5"/>
+      <text x="136" y="38" text-anchor="middle" font-size="9" fill="#534AB7" font-family="sans-serif">Login /</text>
+      <text x="136" y="50" text-anchor="middle" font-size="9" fill="#534AB7" font-family="sans-serif">Registro</text>
+    </g>
+    <g>
+      <rect x="200" y="22" width="68" height="32" rx="6" fill="#EEEDFE" stroke="#CECBF6" stroke-width="0.5"/>
+      <text x="234" y="38" text-anchor="middle" font-size="9" fill="#534AB7" font-family="sans-serif">Home</text>
+      <text x="234" y="50" text-anchor="middle" font-size="9" fill="#534AB7" font-family="sans-serif">Restaurantes</text>
+    </g>
+    <g>
+      <rect x="298" y="22" width="68" height="32" rx="6" fill="#EEEDFE" stroke="#CECBF6" stroke-width="0.5"/>
+      <text x="332" y="42" text-anchor="middle" font-size="9" fill="#534AB7" font-family="sans-serif">Menú</text>
+    </g>
+    <g>
+      <rect x="396" y="22" width="68" height="32" rx="6" fill="#EEEDFE" stroke="#CECBF6" stroke-width="0.5"/>
+      <text x="430" y="42" text-anchor="middle" font-size="9" fill="#534AB7" font-family="sans-serif">Carrito</text>
+    </g>
+    <g>
+      <rect x="494" y="22" width="68" height="32" rx="6" fill="#EEEDFE" stroke="#CECBF6" stroke-width="0.5"/>
+      <text x="528" y="38" text-anchor="middle" font-size="9" fill="#534AB7" font-family="sans-serif">Checkout</text>
+      <text x="528" y="50" text-anchor="middle" font-size="9" fill="#534AB7" font-family="sans-serif">/ Pago</text>
+    </g>
+    <g>
+      <rect x="592" y="22" width="68" height="32" rx="6" fill="#E1F5EE" stroke="#9FE1CB" stroke-width="0.5"/>
+      <text x="626" y="38" text-anchor="middle" font-size="9" fill="#0F6E56" font-family="sans-serif">Seguimiento</text>
+      <text x="626" y="50" text-anchor="middle" font-size="9" fill="#0F6E56" font-family="sans-serif">Pedido</text>
+    </g>
+    <!-- Arrows -->
+    <line x1="72" y1="38" x2="100" y2="38" stroke="#9c9a92" stroke-width="1" marker-end="url(#arr)"/>
+    <line x1="170" y1="38" x2="198" y2="38" stroke="#9c9a92" stroke-width="1" marker-end="url(#arr)"/>
+    <line x1="268" y1="38" x2="296" y2="38" stroke="#9c9a92" stroke-width="1" marker-end="url(#arr)"/>
+    <line x1="366" y1="38" x2="394" y2="38" stroke="#9c9a92" stroke-width="1" marker-end="url(#arr)"/>
+    <line x1="464" y1="38" x2="492" y2="38" stroke="#9c9a92" stroke-width="1" marker-end="url(#arr)"/>
+    <line x1="562" y1="38" x2="590" y2="38" stroke="#9c9a92" stroke-width="1" marker-end="url(#arr)"/>
+    <!-- Return loop arrow -->
+    <path d="M626 54 Q626 72 234 72 Q200 72 200 54" fill="none" stroke="#9FE1CB" stroke-width="1" stroke-dasharray="4 3" marker-end="url(#arr)"/>
+    <text x="430" y="70" text-anchor="middle" font-size="7" fill="#1D9E75" font-family="sans-serif">↺ Nuevo pedido</text>
+  </svg>
+</div>
+
+<!-- WIREFRAME FLOW -->
+<div class="section-label">Wireframes</div>
+<div class="flow-row" id="flow-row"></div>
+
+<!-- DETAIL PANEL -->
+<div class="section-label">Detalle de pantalla</div>
+<div class="detail-panel" id="detail-panel"></div>
+
+<script>
+const screens = [
+  {
+    id: 'splash', num: '1', name: 'Splash / Onboarding', badge: 'Entrada',
+    reqs: [
+      {type:'ui', text:'Logo y nombre de la app'},
+      {type:'ui', text:'Tagline motivacional'},
+      {type:'func', text:'Botón "Comenzar" → Login'},
+      {type:'func', text:'Link "¿Ya tienes cuenta?" → Login'},
+    ],
+    nav: 'login', navLabel: 'Ir a Login →', wf: 'splash'
+  },
+  {
+    id: 'login', num: '2', name: 'Login / Registro', badge: 'Autenticación',
+    reqs: [
+      {type:'func', text:'Campo email y contraseña'},
+      {type:'func', text:'Validación de formulario en tiempo real'},
+      {type:'func', text:'Botón "Entrar" → Home'},
+      {type:'ui', text:'Tab para cambiar entre Login y Registro'},
+      {type:'ui', text:'Login social con Google'},
+    ],
+    nav: 'home', navLabel: 'Ir a Home →', wf: 'login'
+  },
+  {
+    id: 'home', num: '3', name: 'Home — Restaurantes', badge: 'Exploración',
+    reqs: [
+      {type:'ui', text:'Barra de búsqueda con ícono de lupa'},
+      {type:'func', text:'Filtros: categoría, distancia, calificación'},
+      {type:'func', text:'Tarjetas de restaurante con foto, nombre y rating'},
+      {type:'ui', text:'Barra de navegación inferior (Home, Buscar, Pedidos, Perfil)'},
+      {type:'func', text:'Tap en restaurante → Menú del restaurante'},
+    ],
+    nav: 'menu', navLabel: 'Ir a Menú →', wf: 'home'
+  },
+  {
+    id: 'menu', num: '4', name: 'Menú del restaurante', badge: 'Selección',
+    reqs: [
+      {type:'ui', text:'Header con foto de portada del restaurante'},
+      {type:'func', text:'Pestañas por categoría: Entradas, Principales, Bebidas'},
+      {type:'func', text:'Cada platillo: foto, nombre, descripción y precio'},
+      {type:'func', text:'Botón "+" para agregar al carrito'},
+      {type:'ui', text:'Burbuja flotante con resumen del carrito'},
+    ],
+    nav: 'cart', navLabel: 'Ir a Carrito →', wf: 'menu'
+  },
+  {
+    id: 'cart', num: '5', name: 'Carrito', badge: 'Revisión',
+    reqs: [
+      {type:'func', text:'Lista de ítems seleccionados con imagen'},
+      {type:'func', text:'Botones +/- para ajustar cantidades'},
+      {type:'func', text:'Desglose: subtotal, costo de envío y total'},
+      {type:'ui', text:'Campo para notas especiales del pedido'},
+      {type:'func', text:'Botón "Confirmar pedido" → Checkout'},
+    ],
+    nav: 'checkout', navLabel: 'Ir a Checkout →', wf: 'cart'
+  },
+  {
+    id: 'checkout', num: '6', name: 'Confirmación / Pago', badge: 'Pago',
+    reqs: [
+      {type:'func', text:'Campo de dirección de entrega con autocompletado'},
+      {type:'func', text:'Selector de método de pago: tarjeta o efectivo'},
+      {type:'ui', text:'Resumen del pedido colapsable'},
+      {type:'func', text:'Tiempo estimado de entrega visible'},
+      {type:'func', text:'Botón "Pagar y pedir" → Seguimiento'},
+    ],
+    nav: 'tracking', navLabel: 'Ir a Seguimiento →', wf: 'checkout'
+  },
+  {
+    id: 'tracking', num: '7', name: 'Seguimiento del pedido', badge: 'Estado',
+    reqs: [
+      {type:'ui', text:'Mapa simplificado con posición del repartidor'},
+      {type:'func', text:'Línea de tiempo: Recibido → En cocina → En camino → Entregado'},
+      {type:'func', text:'Tiempo estimado restante actualizado'},
+      {type:'ui', text:'Tarjeta con nombre y calificación del repartidor'},
+      {type:'func', text:'Botón "Nuevo pedido" regresa a Home'},
+    ],
+    nav: 'home', navLabel: '↺ Nuevo pedido (Home)', wf: 'tracking'
+  },
+];
+
+const wfTemplates = {
+  splash: (w,h) => `
+    <div class="wf-bar"><div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div></div>
+    <div class="wf-body" style="display:flex;flex-direction:column;align-items:center;padding-top:${h>150?24:14}px">
+      <div class="wf-icon" style="width:${h>150?40:28}px;height:${h>150?40:28}px;background:#EEEDFE;border-color:#CECBF6;margin-bottom:6px"></div>
+      <div class="wf-block" style="width:${h>150?80:54}px;height:${h>150?12:8}px;background:#7F77DD;margin-bottom:4px;border-radius:4px"></div>
+      <div class="wf-block" style="width:${h>150?100:72}px;height:${h>150?7:5}px;margin-bottom:${h>150?24:16}px"></div>
+      <div class="wf-block" style="width:${h>150?100:68}px;height:${h>150?7:5}px;margin-bottom:4px"></div>
+      <div class="wf-block" style="width:${h>150?80:55}px;height:${h>150?7:5}px;margin-bottom:${h>150?22:18}px"></div>
+      <div class="wf-btn" style="width:${h>150?90:60}px;height:${h>150?20:14}px;margin-bottom:8px;border-radius:8px"></div>
+      <div class="wf-block" style="width:${h>150?70:50}px;height:${h>150?7:5}px"></div>
+    </div>`,
+  login: (w,h) => `
+    <div class="wf-bar"><div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div></div>
+    <div class="wf-body" style="padding:${h>150?12:8}px ${h>150?10:8}px 0">
+      <div class="wf-block" style="width:55px;height:${h>150?10:7}px;margin-bottom:${h>150?12:8}px"></div>
+      <div class="wf-input" style="height:${h>150?20:14}px;margin-bottom:6px"></div>
+      <div class="wf-input" style="height:${h>150?20:14}px;margin-bottom:6px"></div>
+      <div class="wf-btn" style="width:100%;height:${h>150?20:14}px;margin:4px 0 7px;border-radius:6px"></div>
+      <div class="wf-divider"></div>
+      <div style="display:flex;align-items:center;gap:5px;margin-top:5px">
+        <div class="wf-icon" style="width:14px;height:14px;background:#E6F1FB;border-color:#B5D4F4"></div>
+        <div class="wf-block" style="width:60px;height:${h>150?8:5}px"></div>
+      </div>
+      <div class="wf-block" style="width:65px;height:5px;margin-top:8px"></div>
+    </div>`,
+  home: (w,h) => `
+    <div class="wf-bar"><div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div></div>
+    <div class="wf-body">
+      <div class="wf-input" style="border-radius:10px;height:${h>150?18:14}px;margin-bottom:5px"></div>
+      <div class="wf-row" style="margin-bottom:5px">
+        <div class="wf-pill" style="width:${h>150?32:22}px;height:9px"></div>
+        <div class="wf-pill" style="width:${h>150?32:22}px;height:9px"></div>
+        <div class="wf-pill" style="width:${h>150?32:22}px;height:9px"></div>
+      </div>
+      <div class="wf-card">
+        <div class="wf-block" style="width:100%;height:${h>150?34:20}px;border-radius:3px;margin-bottom:3px"></div>
+        <div class="wf-text-bold">Tacos El Güero</div>
+        <div class="wf-text-xs"><span class="wf-star">★</span> 4.8 · 20 min · $30 envío</div>
+      </div>
+      <div class="wf-card">
+        <div class="wf-block" style="width:100%;height:${h>150?28:18}px;border-radius:3px;margin-bottom:3px"></div>
+        <div class="wf-text-bold">Sushi Nami</div>
+        <div class="wf-text-xs"><span class="wf-star">★</span> 4.6 · 35 min · $40 envío</div>
+      </div>
+    </div>
+    <div style="height:18px;background:var(--bg2);border-top:0.5px solid var(--border);display:flex;justify-content:space-around;align-items:center;padding:0 8px">
+      <div class="wf-icon" style="width:11px;height:11px"></div>
+      <div class="wf-icon" style="width:11px;height:11px"></div>
+      <div class="wf-icon" style="width:11px;height:11px"></div>
+      <div class="wf-icon" style="width:11px;height:11px"></div>
+    </div>`,
+  menu: (w,h) => `
+    <div class="wf-bar"><div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div></div>
+    <div class="wf-block" style="width:100%;height:${h>150?44:28}px;border-radius:0;margin-bottom:0"></div>
+    <div class="wf-body" style="padding-top:5px;position:relative">
+      <div class="wf-row" style="margin-bottom:4px">
+        <div class="wf-pill" style="width:26px;height:8px"></div>
+        <div class="wf-pill" style="width:26px;height:8px"></div>
+        <div class="wf-pill" style="width:26px;height:8px"></div>
+      </div>
+      <div class="wf-text-sm" style="margin:3px 0 3px;font-weight:600">Entradas</div>
+      <div style="display:flex;gap:4px;margin-bottom:4px;align-items:center">
+        <div class="wf-icon" style="width:${h>150?32:22}px;height:${h>150?32:22}px;border-radius:5px"></div>
+        <div style="flex:1">
+          <div class="wf-text-bold">Guacamole</div>
+          <div class="wf-text-xs">$45</div>
+        </div>
+        <div class="wf-btn" style="width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center">
+          <span style="color:#fff;font-size:10px;line-height:1">+</span>
+        </div>
+      </div>
+      <div style="display:flex;gap:4px;margin-bottom:4px;align-items:center">
+        <div class="wf-icon" style="width:${h>150?32:22}px;height:${h>150?32:22}px;border-radius:5px"></div>
+        <div style="flex:1">
+          <div class="wf-text-bold">Quesadilla</div>
+          <div class="wf-text-xs">$65</div>
+        </div>
+        <div class="wf-btn" style="width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center">
+          <span style="color:#fff;font-size:10px;line-height:1">+</span>
+        </div>
+      </div>
+    </div>
+    <div style="position:absolute;bottom:8px;right:8px;background:#7F77DD;border-radius:12px;padding:3px 8px">
+      <span style="font-size:7px;color:#fff;font-weight:600">2 ítems · $110</span>
+    </div>`,
+  cart: (w,h) => `
+    <div class="wf-bar"><div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div></div>
+    <div class="wf-body">
+      <div class="wf-text-bold" style="margin-bottom:5px">Mi carrito</div>
+      <div style="display:flex;align-items:center;gap:3px;margin-bottom:4px">
+        <div class="wf-text-sm" style="flex:1">Guacamole</div>
+        <div class="wf-btn" style="width:10px;height:10px;border-radius:50%"></div>
+        <div class="wf-text-xs" style="width:10px;text-align:center">1</div>
+        <div class="wf-btn" style="width:10px;height:10px;border-radius:50%"></div>
+        <div class="wf-text-xs">$45</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:3px;margin-bottom:4px">
+        <div class="wf-text-sm" style="flex:1">Taco pastor ×2</div>
+        <div class="wf-btn" style="width:10px;height:10px;border-radius:50%"></div>
+        <div class="wf-text-xs" style="width:10px;text-align:center">2</div>
+        <div class="wf-btn" style="width:10px;height:10px;border-radius:50%"></div>
+        <div class="wf-text-xs">$130</div>
+      </div>
+      <div class="wf-divider" style="margin:5px 0"></div>
+      <div class="wf-row" style="justify-content:space-between"><div class="wf-text-xs">Subtotal</div><div class="wf-text-xs">$175</div></div>
+      <div class="wf-row" style="justify-content:space-between"><div class="wf-text-xs">Envío</div><div class="wf-text-xs">$30</div></div>
+      <div class="wf-row" style="justify-content:space-between;margin-top:3px">
+        <div class="wf-text-bold">Total</div><div class="wf-text-bold">$205</div>
+      </div>
+      <div class="wf-btn" style="width:100%;height:${h>150?20:14}px;margin-top:6px;border-radius:6px"></div>
+    </div>`,
+  checkout: (w,h) => `
+    <div class="wf-bar"><div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div></div>
+    <div class="wf-body">
+      <div class="wf-text-bold" style="margin-bottom:5px">Confirmar pedido</div>
+      <div class="wf-text-xs" style="color:var(--text3);margin-bottom:2px">DIRECCIÓN</div>
+      <div class="wf-input" style="height:${h>150?20:14}px;margin-bottom:6px"></div>
+      <div class="wf-text-xs" style="color:var(--text3);margin-bottom:3px">MÉTODO DE PAGO</div>
+      <div class="wf-row" style="gap:4px;margin-bottom:5px">
+        <div class="wf-card" style="flex:1;padding:3px 4px"><div class="wf-text-xs">💳 Tarjeta</div></div>
+        <div class="wf-card" style="flex:1;padding:3px 4px"><div class="wf-text-xs">💵 Efectivo</div></div>
+      </div>
+      <div class="wf-card">
+        <div class="wf-text-xs" style="color:var(--text3);margin-bottom:2px">Resumen</div>
+        <div class="wf-row" style="justify-content:space-between">
+          <div class="wf-text-sm">3 ítems</div><div class="wf-text-bold">$205</div>
+        </div>
+        <div class="wf-text-xs">⏱ Est. 25 min</div>
+      </div>
+      <div class="wf-btn" style="width:100%;height:${h>150?20:14}px;margin-top:6px;border-radius:6px"></div>
+    </div>`,
+  tracking: (w,h) => `
+    <div class="wf-bar"><div class="wf-dot"></div><div class="wf-dot"></div><div class="wf-dot"></div></div>
+    <div class="wf-body">
+      <div class="wf-text-bold" style="margin-bottom:3px">Pedido en camino 🛵</div>
+      <div class="wf-block" style="width:100%;height:${h>150?44:32}px;border-radius:5px;margin-bottom:6px;background:#E1F5EE"></div>
+      <div style="display:flex;flex-direction:column;gap:4px;margin-bottom:5px">
+        ${['Recibido','En cocina','En camino','Entregado'].map((s,i)=>`
+        <div style="display:flex;align-items:center;gap:5px">
+          <div style="width:9px;height:9px;border-radius:50%;background:${i<3?'#1D9E75':'var(--border)'}"></div>
+          <div class="wf-text-xs" style="flex:1;color:${i<3?'#0F6E56':'var(--text3)'}">${s}</div>
+          ${i===2?'<div class="wf-text-xs" style="color:#0F6E56">← actual</div>':''}
+        </div>`).join('')}
+      </div>
+      <div class="wf-card" style="display:flex;align-items:center;gap:5px">
+        <div class="wf-icon" style="width:16px;height:16px"></div>
+        <div>
+          <div class="wf-text-bold">Carlos M.</div>
+          <div class="wf-text-xs">⭐ 4.9 · Repartidor</div>
+        </div>
+      </div>
+      <div class="wf-text-xs" style="text-align:center;margin-top:5px;color:#1D9E75;font-weight:600">~8 min restantes</div>
+    </div>`
+};
+
+function makeWF(type, width, height) {
+  const el = document.createElement('div');
+  el.className = 'wf';
+  el.style.width = width + 'px';
+  el.style.height = height + 'px';
+  el.style.position = 'relative';
+  el.innerHTML = wfTemplates[type] ? wfTemplates[type](width, height) : '';
+  return el;
+}
+
+function buildFlowRow() {
+  const row = document.getElementById('flow-row');
+  screens.forEach((s, i) => {
+    const step = document.createElement('div');
+    step.className = 'flow-step';
+    step.id = 'step-' + s.id;
+    const numEl = document.createElement('div');
+    numEl.className = 'step-num';
+    numEl.textContent = s.num;
+    step.appendChild(numEl);
+    const thumb = makeWF(s.wf, 82, 112);
+    thumb.id = 'thumb-' + s.id;
+    thumb.onclick = () => selectScreen(s.id);
+    step.appendChild(thumb);
+    const title = document.createElement('div');
+    title.className = 'screen-title';
+    title.textContent = s.name.split('—')[0].split('/')[0].trim();
+    step.appendChild(title);
+    row.appendChild(step);
+    if (i < screens.length - 1) {
+      const arr = document.createElement('div');
+      arr.className = 'arrow-h';
+      arr.textContent = '›';
+      row.appendChild(arr);
+    }
+  });
+}
+
+function renderDetail(s) {
+  const panel = document.getElementById('detail-panel');
+  panel.innerHTML = `
+    <div class="detail-header">
+      <div class="detail-header-dot"></div>
+      <div class="detail-header-name">Pantalla ${s.num}: ${s.name}</div>
+      <div class="detail-header-badge">${s.badge}</div>
+    </div>
+    <div class="detail-body">
+      <div class="detail-wireframe" id="wf-slot"></div>
+      <div class="detail-info">
+        <div>
+          <div class="info-label">Elementos de la pantalla</div>
+          ${s.reqs.map(r => `
+            <div class="info-req">
+              <div class="req-dot ${r.type}"></div>
+              <div class="req-text">${r.text}</div>
+            </div>`).join('')}
+        </div>
+        <div class="divider-line"></div>
+        <div>
+          <div class="info-label">Navega hacia</div>
+          <button class="nav-btn" onclick="selectScreen('${s.nav}')">${s.navLabel}</button>
+        </div>
+        <div class="legend">
+          <div class="legend-item">
+            <div class="legend-dot" style="background:var(--teal)"></div>
+            Funcional
+          </div>
+          <div class="legend-item">
+            <div class="legend-dot" style="background:var(--purple)"></div>
+            UI / Visual
+          </div>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('wf-slot').appendChild(makeWF(s.wf, 170, 230));
+}
+
+function selectScreen(id) {
+  screens.forEach(s => {
+    const t = document.getElementById('thumb-' + s.id);
+    if (t) t.classList.remove('active');
+  });
+  const thumb = document.getElementById('thumb-' + id);
+  if (thumb) thumb.classList.add('active');
+  const s = screens.find(x => x.id === id);
+  if (s) renderDetail(s);
+}
+
+buildFlowRow();
+selectScreen('splash');
+</script>
+</body>
+</html>
